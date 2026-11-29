@@ -447,7 +447,7 @@ private fun MessageBubble(m: MessageEntity, english: Boolean, onLongPress: () ->
                     .padding(horizontal = 16.dp, vertical = 11.dp),
             ) {
                 SelectionContainer {
-                    val linkPattern = Regex("(?i)(https?://[^\\s]+|www\\.[^\\s]+|[a-z0-9-]+(?:\\.[a-z0-9-]+)+\\.[a-z]{2,}(?:/[^\\s]*)?)")
+                    val linkPattern = Regex("(?i)(https?://[^\\s]+|www\\.[^\\s]+|[a-z0-9-]+\\.[a-z]{2,}(?:/[^\\s]*)?)")
                     val linkText = buildAnnotatedString {
                         var lastIndex = 0
                         linkPattern.findAll(m.text).forEach { match ->
