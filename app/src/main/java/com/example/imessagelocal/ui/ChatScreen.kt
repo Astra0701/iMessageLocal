@@ -35,6 +35,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.text.ClickableText
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -75,6 +76,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -443,7 +447,31 @@ private fun MessageBubble(m: MessageEntity, english: Boolean, onLongPress: () ->
                     .padding(horizontal = 16.dp, vertical = 11.dp),
             ) {
                 SelectionContainer {
-                    Text(m.text, color = MaterialTheme.colorScheme.onSurface, style = if (isSticker) MaterialTheme.typography.displaySmall.copy(fontSize = 58.sp) else MaterialTheme.typography.bodyLarge)
+                    val linkPattern = Regex("(?i)(https?://[^\\s]+|www\\.[^\\s]+|[a-z0-9-]+(?:\\.[a-z0-9-]+)+\\.[a-z]{2,}(?:/[^\\s]*)?)")
+                    val linkText = buildAnnotatedString {
+                        var lastIndex = 0
+                        linkPattern.findAll(m.text).forEach { match ->
+                            val rawLink = match.value.trimEnd('.', ',', '!', '?', ')', ']', '}', '،', '؛')
+                            if (rawLink.isNotEmpty()) {
+                                append(m.text.substring(lastIndex, match.range.first))
+                                pushStringAnnotation(tag = "URL", annotation = rawLink)
+                                withStyle(SpanStyle(color = IOSBlue, textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline)) { append(rawLink) }
+                                pop()
+                                lastIndex = match.range.first + rawLink.length
+                            }
+                        }
+                        append(m.text.substring(lastIndex))
+                    }
+                    ClickableText(
+                        text = linkText,
+                        style = (if (isSticker) MaterialTheme.typography.displaySmall.copy(fontSize = 58.sp) else MaterialTheme.typography.bodyLarge).copy(color = MaterialTheme.colorScheme.onSurface),
+                        onClick = { offset ->
+                            linkText.getStringAnnotations(tag = "URL", start = offset, end = offset).firstOrNull()?.let { annotation ->
+                                val url = annotation.item.let { if (it.startsWith("http://", true) || it.startsWith("https://", true)) it else "https://$it" }
+                                try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (_: Exception) { }
+                            }
+                        },
+                    )
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp)) {
