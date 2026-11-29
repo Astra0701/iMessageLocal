@@ -338,6 +338,7 @@ fun ChatScreen(vm: AppViewModel, conversationId: Long, onBack: () -> Unit) {
             },
             dismissButton = {
                 Column(horizontalAlignment = Alignment.End) {
+                    TextButton(onClick = { clipboard.setText(AnnotatedString(m.text)); menuFor = null }) { Text(if (english) "Copy message" else "کپی پیام") }
                     TextButton(onClick = { vm.toggleMessagePin(m); menuFor = null }) {
                         Text(if (m.pinned) if (english) "Unpin message" else "برداشتن سنجاق" else if (english) "Pin message" else "سنجاق کردن پیام")
                     }
@@ -441,7 +442,9 @@ private fun MessageBubble(m: MessageEntity, english: Boolean, onLongPress: () ->
                     )
                     .padding(horizontal = 16.dp, vertical = 11.dp),
             ) {
-                Text(m.text, color = MaterialTheme.colorScheme.onSurface, style = if (isSticker) MaterialTheme.typography.displaySmall.copy(fontSize = 58.sp) else MaterialTheme.typography.bodyLarge)
+                SelectionContainer {
+                    Text(m.text, color = MaterialTheme.colorScheme.onSurface, style = if (isSticker) MaterialTheme.typography.displaySmall.copy(fontSize = 58.sp) else MaterialTheme.typography.bodyLarge)
+                }
             }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp)) {
                 if (m.pinned) Icon(Icons.Default.PushPin, null, tint = accent, modifier = Modifier.size(12.dp))
