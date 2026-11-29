@@ -403,6 +403,7 @@ fun ChatScreen(vm: AppViewModel, conversationId: Long, onBack: () -> Unit) {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun MessageBubble(m: MessageEntity, english: Boolean, onLongPress: () -> Unit) {
+    val context = LocalContext.current
     // The selected accent colors the bubble surface and its outline, never the message text.
     val shape = if (m.isOutgoing) {
         RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp, bottomStart = 7.dp, bottomEnd = 22.dp)
