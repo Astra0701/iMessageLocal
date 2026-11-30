@@ -1,5 +1,8 @@
 package com.example.imessagelocal.ui
 
+import android.content.Intent
+import android.provider.ContactsContract
+
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
@@ -28,6 +31,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -98,7 +102,6 @@ fun ConversationListScreen(vm: AppViewModel, onOpen: (Long) -> Unit, onSettings:
         }
     }
 
-    }
     FloatingActionButton(
         onClick = { showNew = true },
         modifier = Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 100.dp).size(56.dp).clip(CircleShape),
@@ -107,6 +110,7 @@ fun ConversationListScreen(vm: AppViewModel, onOpen: (Long) -> Unit, onSettings:
         contentColor = Color.White,
     ) {
         Icon(Icons.Default.Add, if (english) "New chat" else "گفتگوی جدید")
+    }
     }
 
     menuFor?.let { c ->
