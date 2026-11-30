@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -44,11 +45,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         private set
 
     private val query = MutableStateFlow("")
+    private val categoryMask = MutableStateFlow(settings.smsCategoryMask)
     private val openId = MutableStateFlow<Long?>(null)
     val openConversationId: StateFlow<Long?> = openId.asStateFlow()
 
     val conversations: StateFlow<List<ConversationEntity>> = query
-        .flatMapLatest { repo.conversations(it) }
+        .flatMapLatest { q -> combine(repo.conversations(q), categoryMask) { list, mask -> if (mask == 63) list else list.filter { categoryEnabled(mask, smsCategory(it.lastText)) } } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private val everything: StateFlow<List<ConversationEntity>> = repo.allConversations()
@@ -66,6 +68,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun updateSettings(s: Settings) {
         settings = s
+        categoryMask.value = s.smsCategoryMask
         prefs.save(s)
     }
 
@@ -269,3 +272,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 }
+
+private fun categoryEnabled(mask: Int, category: Int): Boolean = (mask and (1 shl category)) != 0
+private fun smsCategory(text: String): Int {
+ val t=text.lowercase()
+ return when {
+ listOf("otp","رمز","کد تایید","کد تأیید","verification","code","login code").any { it in t } -> 2
+ listOf("بانک","برداشت","واریز","موجودی","تراکنش","خرید","شاپرک","bank").any { it in t } -> 1
+ listOf("تبریک","تخفیف","خرید کنید","جشنواره","فروش ویژه","promo","offer").any { it in t } -> 3
+ listOf("مشکوک","برنده شدی","جایزه","کلیک کن","spam","کلاهبرداری").any { it in t } -> 5
+ listOf("اطلاعیه","ارسال شد","ثبت نام","سامانه","service","notification").any { it in t } -> 4
+ else -> 0
+ }}
