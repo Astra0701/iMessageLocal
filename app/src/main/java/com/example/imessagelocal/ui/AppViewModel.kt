@@ -274,13 +274,65 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 }
 
 private fun categoryEnabled(mask: Int, category: Int): Boolean = (mask and (1 shl category)) != 0
+
+/**
+ * Heuristic classification for Persian/English SMS. Keep it local, deterministic,
+ * and bias toward specific categories instead of the personal-message fallback.
+ */
 private fun smsCategory(text: String): Int {
- val t=text.lowercase()
- return when {
- listOf("otp","رمز","کد تایید","کد تأیید","verification","code","login code").any { it in t } -> 2
- listOf("بانک","برداشت","واریز","موجودی","تراکنش","خرید","شاپرک","bank").any { it in t } -> 1
- listOf("تبریک","تخفیف","خرید کنید","جشنواره","فروش ویژه","promo","offer").any { it in t } -> 3
- listOf("مشکوک","برنده شدی","جایزه","کلیک کن","spam","کلاهبرداری").any { it in t } -> 5
- listOf("اطلاعیه","ارسال شد","ثبت نام","سامانه","service","notification").any { it in t } -> 4
- else -> 0
- }}
+    val t = text.lowercase()
+        .replace('ي', 'ی')
+        .replace('ك', 'ک')
+        .replace(Regex("[۰-۹]")) { match ->
+            match.value[0].digitToIntOrNull()?.toString() ?: match.value
+        }
+
+    fun containsAny(words: List<String>) = words.any { it in t }
+
+    val suspicious = containsAny(listOf(
+        "کلاهبرداری", "مشکوک", "فیشینگ", "برنده شدی", "برنده جایزه",
+        "جایزه نقدی", "روی لینک کلیک", "کلیک کنید", "ارسال اطلاعات",
+        "اطلاعات بانکی", "حساب شما مسدود", "فوری وارد", "تایید هویت",
+        "suspicious", "phishing", "scam", "you won", "claim prize",
+        "click here", "verify your account", "account suspended"
+    )) || (("http://" in t || "https://" in t) && containsAny(listOf("جایزه", "برنده", "مسدود", "فوری", "verify", "claim")))
+
+    val otpContext = containsAny(listOf(
+        "رمز یکبار مصرف", "رمز یک‌بار مصرف", "رمز پویا", "کد تایید", "کد تأیید",
+        "کد ورود", "کد فعال سازی", "کد فعال‌سازی", "verification code",
+        "verify code", "one time password", "one-time password", "otp", "login code",
+        "security code", "authentication code"
+    ))
+    val codePattern = Regex("\\b\\d{4,8}\\b").containsMatchIn(t)
+    val bankContext = containsAny(listOf(
+        "بانک", "بانک ملت", "بانک ملی", "بانک صادرات", "بانک سپه",
+        "بانک تجارت", "بانک پاسارگاد", "بانک سامان", "بانک پارسیان",
+        "بانک شهر", "بانک رفاه", "بانک کشاورزی", "بانک مسکن", "بانک آینده",
+        "بانک اقتصاد نوین", "بانک گردشگری", "بانک ایران زمین", "بانک قرض الحسنه مهر",
+        "بانک رسالت", "شاپرک", "پرداخت الکترونیک", "درگاه پرداخت",
+        "برداشت", "واریز", "مانده", "موجودی", "تراکنش", "خرید موفق",
+        "انتقال وجه", "شماره کارت", "شماره حساب", "bank", "card", "transaction",
+        "balance", "withdrawal", "deposit", "payment"
+    ))
+    val promotional = containsAny(listOf(
+        "تخفیف", "فروش ویژه", "جشنواره", "پیشنهاد ویژه", "کد تخفیف",
+        "خرید کنید", "همین حالا سفارش", "ارسال رایگان", "هدیه خرید",
+        "لغو ۱۱", "لغو 11", "promo", "discount", "sale", "special offer",
+        "limited offer", "free delivery", "unsubscribe"
+    ))
+    val service = containsAny(listOf(
+        "اطلاعیه", "اطلاع رسانی", "اطلاع‌رسانی", "ثبت نام", "ثبت‌نام",
+        "درخواست شما", "پیگیری", "کد رهگیری", "نوبت", "قبض", "بیمه",
+        "سامانه", "وضعیت سفارش", "ارسال مرسوله", "تحویل مرسوله",
+        "service", "notification", "tracking", "appointment", "your request"
+    ))
+
+    return when {
+        suspicious -> 5
+        otpContext || (codePattern && containsAny(listOf("رمز", "کد", "login", "verify", "auth"))) -> 2
+        bankContext -> 1
+        promotional -> 3
+        service -> 4
+        else -> 0
+    }
+}
