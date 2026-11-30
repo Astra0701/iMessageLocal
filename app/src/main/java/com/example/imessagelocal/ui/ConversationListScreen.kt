@@ -206,7 +206,7 @@ private fun ConversationRow(c: ConversationEntity, english: Boolean, onClick: ()
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(if (c.pinned) "📌 ${c.name}" else c.name, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                if (c.unreadCount > 0) Text(c.unreadCount.toString(), color = IOSBlue, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                if (c.unreadCount > 0) {\n                    Box(Modifier.size(22.dp).clip(CircleShape).background(IOSBlue), contentAlignment = Alignment.Center) {\n                        Text(if (c.unreadCount > 99) "99+" else c.unreadCount.toString(), color = Color.White, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)\n                    }\n                }
                 Text(formatListTime(c.updatedAt), color = TextSecondary, style = MaterialTheme.typography.labelSmall)
             }
             Spacer(Modifier.height(3.dp))
