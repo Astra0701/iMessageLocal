@@ -26,11 +26,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Message
 import androidx.compose.material.icons.filled.Contacts
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -62,6 +64,7 @@ fun ConversationListScreen(vm: AppViewModel, onOpen: (Long) -> Unit, onSettings:
     var showNew by remember { mutableStateOf(false) }
     var newName by remember { mutableStateOf("") }
     var newPhone by remember { mutableStateOf("") }
+    var saveContact by remember { mutableStateOf(false) }
     var menuFor by remember { mutableStateOf<ConversationEntity?>(null) }
     var confirmDeleteFor by remember { mutableStateOf<ConversationEntity?>(null) }
     val context = LocalContext.current
@@ -87,8 +90,11 @@ fun ConversationListScreen(vm: AppViewModel, onOpen: (Long) -> Unit, onSettings:
         ) {
             Text(if (english) "Messages" else "پیام‌ها", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             IconButton(onClick = onSettings) { Icon(Icons.Default.Settings, if (english) "Settings" else "تنظیمات", tint = TextSecondary) }
+            IconButton(onClick = { showNew = true }, modifier = Modifier.size(40.dp).clip(CircleShape).background(IOSBlue)) {
+                Icon(Icons.Default.Add, if (english) "New chat" else "گفتگوی جدید", tint = Color.White)
+            }
             IconButton(onClick = { contactPicker.launch(Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI)) }) {
-                Icon(Icons.Default.Edit, if (english) "New contact" else "مخاطب جدید", tint = IOSBlue)
+                Icon(Icons.Default.Edit, if (english) "Choose contact" else "انتخاب مخاطب", tint = IOSBlue)
             }
         }
 
@@ -161,14 +167,27 @@ fun ConversationListScreen(vm: AppViewModel, onOpen: (Long) -> Unit, onSettings:
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(newName, { newName = it }, label = { Text(if (english) "Name" else "نام") }, singleLine = true)
                     OutlinedTextField(newPhone, { newPhone = it }, label = { Text(if (english) "Phone number" else "شماره تلفن") }, singleLine = true)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = saveContact, onCheckedChange = { saveContact = it })
+                        Text(if (english) "Save to phone contacts" else "ذخیره شماره در مخاطبین گوشی")
+                    }
                 }
             },
             confirmButton = {
-                TextButton(enabled = newName.isNotBlank() && newPhone.isNotBlank(), onClick = {
-                    vm.createConversation(newName, newPhone); newName = ""; newPhone = ""; showNew = false
+                TextButton(enabled = newPhone.isNotBlank(), onClick = {
+                    val displayName = newName.trim().ifBlank { newPhone.trim() }
+                    vm.createConversation(displayName, newPhone.trim())
+                    if (saveContact) {
+                        val insertIntent = Intent(Intent.ACTION_INSERT, ContactsContract.Contacts.CONTENT_URI).apply {
+                            putExtra(ContactsContract.Intents.Insert.NAME, newName.trim().ifBlank { newPhone.trim() })
+                            putExtra(ContactsContract.Intents.Insert.PHONE, newPhone.trim())
+                        }
+                        context.startActivity(insertIntent)
+                    }
+                    newName = ""; newPhone = ""; saveContact = false; showNew = false
                 }) { Text(if (english) "Create" else "ایجاد") }
             },
-            dismissButton = { TextButton(onClick = { showNew = false }) { Text(if (english) "Cancel" else "لغو") } },
+            dismissButton = { TextButton(onClick = { showNew = false; newName = ""; newPhone = ""; saveContact = false }) { Text(if (english) "Cancel" else "لغو") } },
         )
     }
 }
