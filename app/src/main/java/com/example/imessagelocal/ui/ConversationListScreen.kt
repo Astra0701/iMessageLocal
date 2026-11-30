@@ -101,7 +101,7 @@ fun ConversationListScreen(vm: AppViewModel, onOpen: (Long) -> Unit, onSettings:
     }
     FloatingActionButton(
         onClick = { showNew = true },
-        modifier = Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 100.dp),
+        modifier = Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 100.dp).size(56.dp).clip(CircleShape),
         shape = CircleShape,
         containerColor = IOSBlue,
         contentColor = Color.White,
