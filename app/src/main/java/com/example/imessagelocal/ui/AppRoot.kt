@@ -26,10 +26,10 @@ enum class RootTab { Messages, Contacts, Settings }
 fun AppRoot(vm: AppViewModel) {
     val openId by vm.openConversationId.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableStateOf(RootTab.Messages) }
-    var showSetupFromSettings by rememberSaveable { mutableStateOf(false) }
+    var showSetupManagement by rememberSaveable { mutableStateOf(false) }
 
-    BackHandler(enabled = showSetupFromSettings) { showSetupFromSettings = false }
-    BackHandler(enabled = openId != null && !showSetupFromSettings) { vm.open(null) }
+    BackHandler(enabled = showSetupManagement) { showSetupManagement = false }
+    BackHandler(enabled = openId != null && !showSetupManagement) { vm.open(null) }
 
     AppBackground(Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
         Box(Modifier.fillMaxSize()) {
@@ -41,14 +41,14 @@ fun AppRoot(vm: AppViewModel) {
                 label = "screen_transition",
             ) { (setupComplete, conversationId, selectedTab) ->
                 when {
-                    !setupComplete -> SetupScreen(vm) {
+                    !setupComplete -> SetupScreen(vm, onComplete = {
                         vm.updateSettings(vm.settings.copy(setupComplete = true))
-                    }
+                    }, onOpenManagement = { showSetupManagement = true })
                     conversationId != null -> ChatScreen(vm, conversationId, onBack = { vm.open(null) })
-                    showSetupFromSettings -> SetupScreen(vm, onComplete = { showSetupFromSettings = false })
+                    showSetupManagement -> SetupManagementScreen(vm, onBack = { showSetupManagement = false })
                     selectedTab == RootTab.Messages -> ConversationListScreen(vm, onOpen = vm::open, onSettings = { tab = RootTab.Settings })
                     selectedTab == RootTab.Contacts -> ContactsScreen(vm, onOpen = vm::open)
-                    else -> SettingsScreen(vm, onBack = { tab = RootTab.Messages }, onOpenSetup = { showSetupFromSettings = true })
+                    else -> SettingsScreen(vm, onBack = { tab = RootTab.Messages }, onOpenSetup = { showSetupManagement = true })
                 }
             }
             if (openId == null && vm.settings.setupComplete) {
