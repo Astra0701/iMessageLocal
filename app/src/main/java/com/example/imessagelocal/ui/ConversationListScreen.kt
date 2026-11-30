@@ -1,13 +1,8 @@
 package com.example.imessagelocal.ui
 
-import android.content.Intent
-import android.provider.ContactsContract
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,7 +20,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Message
@@ -34,11 +28,11 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -69,20 +63,7 @@ fun ConversationListScreen(vm: AppViewModel, onOpen: (Long) -> Unit, onSettings:
     var confirmDeleteFor by remember { mutableStateOf<ConversationEntity?>(null) }
     val context = LocalContext.current
 
-    val contactPicker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        if (result.resultCode == android.app.Activity.RESULT_OK) {
-            val uri = result.data?.data ?: return@rememberLauncherForActivityResult
-            val projection = arrayOf(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER)
-            context.contentResolver.query(uri, projection, null, null, null)?.use { cursor ->
-                if (cursor.moveToFirst()) {
-                    newName = cursor.getString(0).orEmpty()
-                    newPhone = cursor.getString(1).orEmpty()
-                    showNew = true
-                }
-            }
-        }
-    }
-
+    Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().padding(bottom = 92.dp)) {
         Row(
             Modifier.fillMaxWidth().padding(start = 20.dp, end = 14.dp, top = 18.dp),
@@ -90,12 +71,7 @@ fun ConversationListScreen(vm: AppViewModel, onOpen: (Long) -> Unit, onSettings:
         ) {
             Text(if (english) "Messages" else "پیام‌ها", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             IconButton(onClick = onSettings) { Icon(Icons.Default.Settings, if (english) "Settings" else "تنظیمات", tint = TextSecondary) }
-            IconButton(onClick = { showNew = true }, modifier = Modifier.size(40.dp).clip(CircleShape).background(IOSBlue)) {
-                Icon(Icons.Default.Add, if (english) "New chat" else "گفتگوی جدید", tint = Color.White)
-            }
-            IconButton(onClick = { contactPicker.launch(Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI)) }) {
-                Icon(Icons.Default.Edit, if (english) "Choose contact" else "انتخاب مخاطب", tint = IOSBlue)
-            }
+
         }
 
         SearchField(query, english) {
@@ -120,6 +96,17 @@ fun ConversationListScreen(vm: AppViewModel, onOpen: (Long) -> Unit, onSettings:
                 }
             }
         }
+    }
+
+    }
+    FloatingActionButton(
+        onClick = { showNew = true },
+        modifier = Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 100.dp),
+        shape = CircleShape,
+        containerColor = IOSBlue,
+        contentColor = Color.White,
+    ) {
+        Icon(Icons.Default.Add, if (english) "New chat" else "گفتگوی جدید")
     }
 
     menuFor?.let { c ->
