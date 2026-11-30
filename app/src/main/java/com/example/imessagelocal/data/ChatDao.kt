@@ -9,10 +9,10 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ChatDao {
-    @Query("SELECT * FROM conversations WHERE archived = 0 AND trashed = 0 AND spam = 0 AND blocked = 0 ORDER BY pinned DESC, updatedAt DESC")
+    @Query("SELECT * FROM conversations WHERE archived = 0 AND trashed = 0 AND spam = 0 AND blocked = 0 ORDER BY pinned DESC, updatedAt DESC, id DESC")
     fun observeConversations(): Flow<List<ConversationEntity>>
 
-    @Query("SELECT * FROM conversations WHERE archived = 0 AND trashed = 0 AND spam = 0 AND blocked = 0 AND (name LIKE '%' || :query || '%' OR phoneNumber LIKE '%' || :query || '%' OR lastText LIKE '%' || :query || '%') ORDER BY pinned DESC, updatedAt DESC")
+    @Query("SELECT * FROM conversations WHERE archived = 0 AND trashed = 0 AND spam = 0 AND blocked = 0 AND (name LIKE '%' || :query || '%' OR phoneNumber LIKE '%' || :query || '%' OR lastText LIKE '%' || :query || '%') ORDER BY pinned DESC, updatedAt DESC, id DESC")
     fun searchConversations(query: String): Flow<List<ConversationEntity>>
 
     @Query("SELECT * FROM conversations WHERE id = :id")
@@ -21,7 +21,7 @@ interface ChatDao {
     @Query("SELECT * FROM conversations")
     suspend fun getAllConversations(): List<ConversationEntity>
 
-    @Query("SELECT * FROM conversations ORDER BY pinned DESC, updatedAt DESC")
+    @Query("SELECT * FROM conversations ORDER BY pinned DESC, updatedAt DESC, id DESC")
     fun observeAllConversations(): Flow<List<ConversationEntity>>
 
     @Query("UPDATE conversations SET archived=:archived, trashed=:trashed, spam=:spam, blocked=:blocked WHERE id=:id")
