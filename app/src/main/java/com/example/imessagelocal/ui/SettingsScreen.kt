@@ -67,7 +67,7 @@ import androidx.core.content.ContextCompat
 import com.example.imessagelocal.data.Settings
 
 @Composable
-fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
+fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit, onOpenSetup: () -> Unit) {
     val s = vm.settings
     val english = s.language == 1
     val context = LocalContext.current
@@ -151,6 +151,8 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
                 SettingRow(Icons.Default.VolumeUp, if (english) "Notification sound" else "صدای نوتیفیکیشن", if (s.sound) (if (english) "On" else "صدای پیش‌فرض") else (if (english) "Off" else "خاموش")) { vm.updateSettings(s.copy(sound = !s.sound)) }
                 DividerLine()
                 SettingRow(Icons.Default.Lock, if (english) "Ads & spam filter" else "فیلتر تبلیغات و اسپم", if (s.autoMoveSpam) (if (english) "Automatically move ads and suspicious messages to Spam" else "انتقال خودکار تبلیغات و پیام‌های مشکوک به پوشه اسپم") else (if (english) "Warn only; you decide" else "فقط هشدار؛ تصمیم با شماست")) { vm.updateSettings(vm.settings.copy(autoMoveSpam = !vm.settings.autoMoveSpam)) }
+                DividerLine()
+                SettingRow(Icons.Default.Lock, if (english) "Setup & permissions" else "راه‌اندازی و دسترسی‌ها", if (english) "Manage app permissions and setup options" else "مدیریت همه مجوزها و مراحل راه‌اندازی برنامه") { onOpenSetup() }
                 DividerLine()
                 SettingRow(Icons.Default.Phone, if (english) "Default SIM" else "سیم‌کارت پیش‌فرض", if (s.defaultSimSubscriptionId < 0) (if (english) "System default" else "پیش‌فرض سیستم") else (if (english) "Selected SIM" else "SIM انتخاب‌شده")) {
                     if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED) { simOptions = activeSims(context); showSim = true } else phoneLauncher.launch(Manifest.permission.READ_PHONE_STATE)
