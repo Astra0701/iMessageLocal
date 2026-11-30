@@ -75,6 +75,7 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit, onOpenSetup: () -> Unit
         var showAbout by remember { mutableStateOf(false) }
     var showSim by remember { mutableStateOf(false) }
     var selectedFolder by remember { mutableStateOf<String?>(null) }
+    var showCategoryFilter by remember { mutableStateOf(false) }
     val notificationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     val contactsLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     val phoneLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> if (granted) showSim = true }
@@ -86,6 +87,7 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit, onOpenSetup: () -> Unit
         }
     }
 
+    if (showCategoryFilter) { SmsCategoryFilterScreen(vm, onBack = { showCategoryFilter = false }); return }
     if (selectedFolder != null) {
         ConversationFoldersScreen(vm, selectedFolder!!, onBack = { selectedFolder = null }, onOpen = { vm.open(it) })
         return
@@ -150,7 +152,7 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit, onOpenSetup: () -> Unit
                 DividerLine()
                 SettingRow(Icons.Default.VolumeUp, if (english) "Notification sound" else "صدای نوتیفیکیشن", if (s.sound) (if (english) "On" else "صدای پیش‌فرض") else (if (english) "Off" else "خاموش")) { vm.updateSettings(s.copy(sound = !s.sound)) }
                 DividerLine()
-                SettingRow(Icons.Default.Lock, if (english) "Ads & spam filter" else "فیلتر تبلیغات و اسپم", if (s.autoMoveSpam) (if (english) "Automatically move ads and suspicious messages to Spam" else "انتقال خودکار تبلیغات و پیام‌های مشکوک به پوشه اسپم") else (if (english) "Warn only; you decide" else "فقط هشدار؛ تصمیم با شماست")) { vm.updateSettings(vm.settings.copy(autoMoveSpam = !vm.settings.autoMoveSpam)) }
+                SettingRow(Icons.Default.Lock, if (english) "Message categories" else "فیلتر دسته‌بندی پیام‌ها", if (english) "Choose which message types appear in the inbox" else "انتخاب دسته‌هایی که در صندوق نمایش داده می‌شوند") { showCategoryFilter = true }
                 DividerLine()
                 SettingRow(Icons.Default.Lock, if (english) "Setup & permissions" else "راه‌اندازی و دسترسی‌ها", if (english) "Manage app permissions and setup options" else "مدیریت همه مجوزها و مراحل راه‌اندازی برنامه") { onOpenSetup() }
                 DividerLine()
@@ -245,3 +247,16 @@ private fun AlertLikeDialog(title: String, options: List<Pair<String, Boolean>>,
 
 private val BrushIcon = androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(0xFF1D9BFF), Color(0xFF3C5CFF), Color(0xFF8D35FF)))
 
+
+@Composable
+private fun SmsCategoryFilterScreen(vm: AppViewModel, onBack: () -> Unit) {
+ val english=vm.settings.language==1
+ val labels=if(english) listOf("Personal messages","Bank messages","OTP / verification codes","Ads & promotions","Service notifications","Suspicious & spam") else listOf("پیام‌های شخصی","پیام‌های بانکی","رمز یک‌بارمصرف و کد تأیید","تبلیغات و پیشنهادها","پیام‌های خدماتی و اطلاع‌رسانی","پیام‌های مشکوک و اسپم")
+ Column(Modifier.fillMaxSize()) {
+  Row(Modifier.fillMaxWidth().padding(14.dp),verticalAlignment=Alignment.CenterVertically){ IconButton(onClick=onBack){Icon(Icons.Default.ArrowBack,"بازگشت",tint=TextPrimary)}; Text(if(english) "Message categories" else "دسته‌بندی پیام‌ها",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold) }
+  Column(Modifier.fillMaxWidth().padding(horizontal=16.dp).clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surface).border(1.dp,MaterialTheme.colorScheme.outline.copy(alpha=.35f),RoundedCornerShape(24.dp))) {
+   labels.forEachIndexed { i,label -> Row(Modifier.fillMaxWidth().clickable { val mask=vm.settings.smsCategoryMask xor (1 shl i); vm.updateSettings(vm.settings.copy(smsCategoryMask=mask)) }.padding(horizontal=16.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically){ Text(label,Modifier.weight(1f),color=MaterialTheme.colorScheme.onSurface); androidx.compose.material3.Checkbox(checked=(vm.settings.smsCategoryMask and (1 shl i))!=0,onCheckedChange={ checked -> val mask=if(checked) vm.settings.smsCategoryMask or (1 shl i) else vm.settings.smsCategoryMask and (1 shl i).inv(); vm.updateSettings(vm.settings.copy(smsCategoryMask=mask)) }) }; if(i!=labels.lastIndex) DividerLine() }
+  }
+  Text(if(english) "Only checked categories are shown." else "فقط پیام‌های دسته‌هایی که تیک دارند نمایش داده می‌شوند.",color=TextSecondary,modifier=Modifier.padding(18.dp))
+ }
+}
