@@ -23,7 +23,7 @@ private fun detectLikelySpam(body: String): Boolean {
     val text = body.lowercase()
         .replace('ي', 'ی')
         .replace('ك', 'ک')
-    val urlCount = Regex("https?://|www\\\\.").findAll(text).count()
+    val urlCount = Regex("https?://|www\\.").findAll(text).count()
     val shortLink = listOf("bit.ly", "tinyurl.com", "t.co/", "cutt.ly", "is.gd").any { it in text }
 
     // Scam and phishing indicators
