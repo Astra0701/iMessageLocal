@@ -9,6 +9,7 @@ import android.os.Build
 import android.provider.Telephony
 import android.telephony.SubscriptionInfo
 import android.telephony.SubscriptionManager
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
@@ -76,6 +77,9 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit, onOpenSetup: () -> Unit
     var showSim by remember { mutableStateOf(false) }
     var selectedFolder by remember { mutableStateOf<String?>(null) }
     var showCategoryFilter by remember { mutableStateOf(false) }
+    BackHandler(enabled = showCategoryFilter || selectedFolder != null) {
+        if (showCategoryFilter) showCategoryFilter = false else selectedFolder = null
+    }
     val notificationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     val contactsLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     val phoneLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> if (granted) showSim = true }
