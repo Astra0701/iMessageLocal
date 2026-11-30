@@ -21,15 +21,32 @@ import kotlinx.coroutines.launch
 
 private fun detectLikelySpam(body: String): Boolean {
     val text = body.lowercase()
-    val urlCount = Regex("https?://|www\\.").findAll(text).count()
+        .replace('ي', 'ی')
+        .replace('ك', 'ک')
+    val urlCount = Regex("https?://|www\\\\.").findAll(text).count()
     val shortLink = listOf("bit.ly", "tinyurl.com", "t.co/", "cutt.ly", "is.gd").any { it in text }
-    val terms = listOf(
+
+    // Scam and phishing indicators
+    val scamTerms = listOf(
         "برنده شدید", "جایزه", "واریز فوری", "سود تضمینی", "روی لینک کلیک", "وام فوری", "شارژ رایگان", "حساب شما مسدود",
         "you won", "claim your prize", "free gift", "urgent payment", "verify your account", "account suspended", "click here", "limited offer", "cash prize"
     )
-    val hits = terms.count { it in text }
+    val scamHits = scamTerms.count { it in text }
     val urgent = listOf("فوری", "همین الان", "urgent", "immediately", "act now").any { it in text }
-    return (shortLink && hits >= 1) || (urlCount > 0 && hits >= 2) || hits >= 3 || (urlCount > 0 && urgent && hits >= 1)
+
+    // Promotional SMS indicators (discounts, sales, marketing, coupons)
+    val promoTerms = listOf(
+        "تخفیف", "فروش ویژه", "پیشنهاد ویژه", "کد تخفیف", "حراج", "جشنواره فروش",
+        "ارسال رایگان", "خرید کنید", "خرید آنلاین", "محصولات جدید", "سفارش دهید", "فقط امروز",
+        "٪ off", "% off", "discount", "sale", "promo code", "coupon", "special offer",
+        "free shipping", "shop now", "buy now", "new arrivals", "limited time"
+    )
+    val promoHits = promoTerms.count { it in text }
+    val promotional = promoHits >= 2 || (promoHits >= 1 && urlCount > 0)
+
+    val scam = (shortLink && scamHits >= 1) || (urlCount > 0 && scamHits >= 2) ||
+        scamHits >= 3 || (urlCount > 0 && urgent && scamHits >= 1)
+    return promotional || scam
 }
 
 private fun lookupContactName(context: Context, phone: String): String? {
