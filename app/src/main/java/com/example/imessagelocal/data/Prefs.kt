@@ -12,6 +12,7 @@ data class Settings(
     val language: Int = 0,
     val setupComplete: Boolean = false,
     val autoMoveSpam: Boolean = false,
+    val smsCategoryMask: Int = 63,
 )
 
 class Prefs(context: Context) {
@@ -27,6 +28,7 @@ class Prefs(context: Context) {
         language = prefs.getInt("language", 0),
         setupComplete = prefs.getBoolean("setup_complete", false),
         autoMoveSpam = prefs.getBoolean("auto_move_spam", false),
+        smsCategoryMask = prefs.getInt("sms_category_mask", 63),
     )
 
     fun save(s: Settings) {
@@ -40,6 +42,7 @@ class Prefs(context: Context) {
             .putInt("language", s.language)
             .putBoolean("setup_complete", s.setupComplete)
             .putBoolean("auto_move_spam", s.autoMoveSpam)
+            .putInt("sms_category_mask", s.smsCategoryMask)
             .apply()
     }
 }
