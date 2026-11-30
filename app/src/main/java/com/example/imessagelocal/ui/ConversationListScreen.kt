@@ -103,7 +103,7 @@ fun ConversationListScreen(vm: AppViewModel, onOpen: (Long) -> Unit, onSettings:
         onClick = { showNew = true },
         modifier = Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 100.dp).size(56.dp).clip(CircleShape),
         shape = CircleShape,
-        containerColor = IOSBlue,
+        containerColor = MaterialTheme.colorScheme.primary,
         contentColor = Color.White,
     ) {
         Icon(Icons.Default.Add, if (english) "New chat" else "گفتگوی جدید")
