@@ -103,6 +103,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun conversationNumber(id: Long): String =
         everything.value.firstOrNull { it.id == id }?.phoneNumber.orEmpty()
 
+    fun lookupSavedContactName(phoneNumber: String): String? = findSavedContactName(phoneNumber)
+
+    fun adjustFontScale(delta: Float) {
+        val next = (settings.fontScale + delta).coerceIn(0.8f, 1.6f)
+        updateSettings(settings.copy(fontScale = next))
+    }
+
     fun createConversation(name: String, phoneNumber: String) {
         val clean = name.trim()
         if (clean.isEmpty()) return
