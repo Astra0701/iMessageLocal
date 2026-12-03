@@ -327,7 +327,7 @@ private fun smsCategory(text: String): Int {
         "برداشت", "واریز", "مانده", "موجودی", "تراکنش", "خرید موفق",
         "خرید اینترنتی", "کارت به کارت", "انتقال وجه", "شماره کارت", "شماره حساب",
         "پرداخت موفق", "پرداخت ناموفق", "درخواست برداشت", "رمز دوم", "bank",
-        "transaction", "balance", "withdrawal", "deposit", "payment
+        "transaction", "balance", "withdrawal", "deposit", "payment"
     ))
     val promotional = containsAny(listOf(
         "تخفیف", "فروش ویژه", "جشنواره", "پیشنهاد ویژه", "کد تخفیف",
