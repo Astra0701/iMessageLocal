@@ -66,6 +66,7 @@ fun ConversationListScreen(vm: AppViewModel, onOpen: (Long) -> Unit, onSettings:
     var menuFor by remember { mutableStateOf<ConversationEntity?>(null) }
     var confirmDeleteFor by remember { mutableStateOf<ConversationEntity?>(null) }
     val context = LocalContext.current
+    val matchedContactName = remember(newPhone) { vm.lookupSavedContactName(newPhone.trim()) }
 
     Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().padding(bottom = 92.dp)) {
@@ -158,6 +159,9 @@ fun ConversationListScreen(vm: AppViewModel, onOpen: (Long) -> Unit, onSettings:
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(newName, { newName = it }, label = { Text(if (english) "Name" else "نام") }, singleLine = true)
                     OutlinedTextField(newPhone, { newPhone = it }, label = { Text(if (english) "Phone number" else "شماره تلفن") }, singleLine = true)
+                    if (!matchedContactName.isNullOrBlank()) {
+                        Text(if (english) "Saved contact: $matchedContactName" else "نام ذخیره‌شده در مخاطبین: $matchedContactName", color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+                    }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = saveContact, onCheckedChange = { saveContact = it })
                         Text(if (english) "Save to phone contacts" else "ذخیره شماره در مخاطبین گوشی")
@@ -166,11 +170,11 @@ fun ConversationListScreen(vm: AppViewModel, onOpen: (Long) -> Unit, onSettings:
             },
             confirmButton = {
                 TextButton(enabled = newPhone.isNotBlank(), onClick = {
-                    val displayName = newName.trim().ifBlank { newPhone.trim() }
+                    val displayName = newName.trim().ifBlank { matchedContactName ?: newPhone.trim() }
                     vm.createConversation(displayName, newPhone.trim())
                     if (saveContact) {
                         val insertIntent = Intent(Intent.ACTION_INSERT, ContactsContract.Contacts.CONTENT_URI).apply {
-                            putExtra(ContactsContract.Intents.Insert.NAME, newName.trim().ifBlank { newPhone.trim() })
+                            putExtra(ContactsContract.Intents.Insert.NAME, newName.trim().ifBlank { matchedContactName ?: newPhone.trim() })
                             putExtra(ContactsContract.Intents.Insert.PHONE, newPhone.trim())
                         }
                         context.startActivity(insertIntent)
