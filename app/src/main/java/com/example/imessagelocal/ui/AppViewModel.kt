@@ -290,9 +290,14 @@ private fun smsCategory(text: String): Int {
     val t = text.lowercase()
         .replace('ي', 'ی')
         .replace('ك', 'ک')
-        .replace(Regex("[۰-۹]")) { match ->
-            match.value[0].digitToIntOrNull()?.toString() ?: match.value
-        }
+        .replace('ة', 'ه')
+        .replace(Regex("[\\u064B-\\u065F\\u0670\\u200C\\u200D\\uFEFF]"), "")
+        .map { ch -> when (ch) {
+            in '۰'..'۹' -> ('0'.code + (ch.code - '۰'.code)).toChar()
+            in '٠'..'٩' -> ('0'.code + (ch.code - '٠'.code)).toChar()
+            else -> ch
+        } }.joinToString("")
+        .replace(Regex("\\s+"), " ")
 
     fun containsAny(words: List<String>) = words.any { it in t }
 
@@ -305,10 +310,12 @@ private fun smsCategory(text: String): Int {
     )) || (("http://" in t || "https://" in t) && containsAny(listOf("جایزه", "برنده", "مسدود", "فوری", "verify", "claim")))
 
     val otpContext = containsAny(listOf(
-        "رمز یکبار مصرف", "رمز یک‌بار مصرف", "رمز پویا", "کد تایید", "کد تأیید",
-        "کد ورود", "کد فعال سازی", "کد فعال‌سازی", "verification code",
-        "verify code", "one time password", "one-time password", "otp", "login code",
-        "security code", "authentication code"
+        "رمز یکبار مصرف", "رمز یک بار مصرف", "رمز پویا", "رمز ورود", "رمز پیامکی",
+        "کد تایید", "کد تأیید", "کد ورود", "کد امنیتی", "کد اعتبارسنجی",
+        "کد فعال سازی", "کد فعالسازی", "verification code", "verify code",
+        "one time password", "one-time password", "otp", "login code",
+        "security code", "authentication code", "passcode", "confirm code",
+        "is your code", "use this code"
     ))
     val codePattern = Regex("\\b\\d{4,8}\\b").containsMatchIn(t)
     val bankContext = containsAny(listOf(
@@ -318,20 +325,23 @@ private fun smsCategory(text: String): Int {
         "بانک اقتصاد نوین", "بانک گردشگری", "بانک ایران زمین", "بانک قرض الحسنه مهر",
         "بانک رسالت", "شاپرک", "پرداخت الکترونیک", "درگاه پرداخت",
         "برداشت", "واریز", "مانده", "موجودی", "تراکنش", "خرید موفق",
-        "انتقال وجه", "شماره کارت", "شماره حساب", "bank", "card", "transaction",
-        "balance", "withdrawal", "deposit", "payment"
+        "خرید اینترنتی", "کارت به کارت", "انتقال وجه", "شماره کارت", "شماره حساب",
+        "پرداخت موفق", "پرداخت ناموفق", "درخواست برداشت", "رمز دوم", "bank",
+        "transaction", "balance", "withdrawal", "deposit", "payment
     ))
     val promotional = containsAny(listOf(
         "تخفیف", "فروش ویژه", "جشنواره", "پیشنهاد ویژه", "کد تخفیف",
         "خرید کنید", "همین حالا سفارش", "ارسال رایگان", "هدیه خرید",
-        "لغو ۱۱", "لغو 11", "promo", "discount", "sale", "special offer",
-        "limited offer", "free delivery", "unsubscribe"
+        "لغو ۱۱", "لغو 11", "لغو پیامک", "تخفیف ویژه", "خرید اول",
+        "باشگاه مشتریان", "عضویت ویژه", "فروشگاه", "promo", "discount", "sale",
+        "special offer", "limited offer", "free delivery", "unsubscribe"
     ))
     val service = containsAny(listOf(
         "اطلاعیه", "اطلاع رسانی", "اطلاع‌رسانی", "ثبت نام", "ثبت‌نام",
         "درخواست شما", "پیگیری", "کد رهگیری", "نوبت", "قبض", "بیمه",
-        "سامانه", "وضعیت سفارش", "ارسال مرسوله", "تحویل مرسوله",
-        "service", "notification", "tracking", "appointment", "your request"
+        "سامانه", "وضعیت سفارش", "ارسال مرسوله", "تحویل مرسوله", "کد پستی",
+        "کد پیگیری", "شماره پیگیری", "نوبت دهی", "پرونده", "service",
+        "notification", "tracking", "appointment", "your request"
     ))
 
     return when {
