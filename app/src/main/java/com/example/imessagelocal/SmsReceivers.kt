@@ -11,6 +11,10 @@ import android.provider.ContactsContract
 import android.provider.Telephony
 import android.telephony.PhoneNumberUtils
 import android.telephony.SmsManager
+import android.media.ToneGenerator
+import android.media.AudioManager
+import android.os.Handler
+import android.os.Looper
 import androidx.core.content.ContextCompat
 import com.example.imessagelocal.data.AppDatabase
 import com.example.imessagelocal.data.ChatRepository
@@ -111,6 +115,11 @@ class SmsStatusReceiver : BroadcastReceiver() {
             SmsManager.RESULT_ERROR_RADIO_OFF -> "RADIO_OFF"
             SmsManager.RESULT_ERROR_NULL_PDU, SmsManager.RESULT_ERROR_GENERIC_FAILURE -> "FAILED"
             else -> "FAILED"
+        }
+        if (state == "SENT_TO_NETWORK" || state == "DELIVERED") {
+            val tone = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 75)
+            tone.startTone(if (state == "DELIVERED") ToneGenerator.TONE_PROP_ACK else ToneGenerator.TONE_PROP_BEEP2, 180)
+            Handler(Looper.getMainLooper()).postDelayed({ tone.release() }, 350)
         }
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
