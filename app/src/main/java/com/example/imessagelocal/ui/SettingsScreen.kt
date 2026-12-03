@@ -199,7 +199,7 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit, onOpenSetup: () -> Unit
         }
     }
     if (showAbout) {
-        AlertLikeDialog(if (english) "About A SMS" else "درباره A SMS", if (english) listOf("Version 1.0.0" to false, "Developer: mamaD (kazeroon)" to false, "Email: pishi1403@gmail.com" to false) else listOf("نسخه 1.0.0" to false, "سازنده: mamaD (kazeroon)" to false, "ایمیل: pishi1403@gmail.com" to false), english) { showAbout = false }
+        AlertLikeDialog(if (english) "About A SMS" else "درباره A SMS", if (english) listOf("Version 1.0.0" to false, "Developer: astra0701" to false, "Email: pishi1403@gmail.com" to false) else listOf("نسخه 1.0.0" to false, "سازنده: astra0701" to false, "ایمیل: pishi1403@gmail.com" to false), english) { showAbout = false }
     }
 }
 
